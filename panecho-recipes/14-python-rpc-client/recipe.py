@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal Panecho/cmux JSON-RPC client. Usage: python3 recipe.py"""
+"""Minimal Panecho/cmux socket client. Usage: python3 recipe.py"""
 import json, os, socket
 
 
@@ -25,7 +25,11 @@ def rpc(method, params=None, req_id="1"):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
         s.connect(SOCK)
         s.sendall(json.dumps(payload).encode() + b"\n")
-        return json.loads(s.recv(65536).decode())
+        # Each reply is one line. One recv() returns only part of a long line.
+        line = s.makefile(encoding="utf-8").readline()
+    if line.startswith("ERROR:"):  # plain text, for example "Access denied"
+        raise RuntimeError(line.strip())
+    return json.loads(line)
 
 
 if __name__ == "__main__":

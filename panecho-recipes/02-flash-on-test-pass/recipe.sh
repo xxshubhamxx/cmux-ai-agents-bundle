@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+: "${1:?usage: ./recipe.sh <command> [args...]}"
 if "$@"; then
   cmux trigger-flash
   cmux set-status tests "PASS" --color "#10b981"

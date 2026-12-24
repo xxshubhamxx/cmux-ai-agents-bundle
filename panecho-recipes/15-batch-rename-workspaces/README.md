@@ -1,6 +1,6 @@
 # Batch-rename workspaces by cwd
 
-Loop over all workspaces and set their name to the basename of their cwd. Tidies up after a busy day.
+Name each unnamed workspace in this window after its current directory. Workspaces that already have a custom name are skipped. A rename counts as your own name: a second run skips it, and workspace auto-naming stops for it.
 
 ## Run
 
@@ -11,9 +11,9 @@ chmod +x recipe.sh
 
 See [`recipe.sh`](./recipe.sh) for the full script.
 
-Inside a Panecho surface this authenticates automatically. From an external shell,
-export `CMUX_SOCKET_PASSWORD` (the password saved in Settings) first, or
-`workspace list` / `workspace rename` fail with a broken-pipe error.
+Run this in a Panecho terminal. In the default socket mode any other shell gets
+`Access denied - only processes started inside cmux can connect`, even with a password.
+To allow external shells, change **Settings > Automation > Socket Control Mode**.
 
 `workspace rename` (canonical) replaces the legacy `rename-workspace`, which still
-works but prints a one-time deprecation hint.
+works but prints a deprecation hint on each call.

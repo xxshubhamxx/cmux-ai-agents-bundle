@@ -15,13 +15,12 @@ chmod +x recipe.sh
 
 See [`recipe.sh`](./recipe.sh) for the full script.
 
-Inside a Panecho surface this authenticates automatically. From an external shell,
-export `CMUX_SOCKET_PASSWORD` (the password saved in Settings) first, or
-`workspace list` / `workspace create` / `workspace rename` fail with a
-broken-pipe error. The CLI auto-discovers the socket at
-`~/.local/state/cmux/cmux.sock` (override with `CMUX_SOCKET_PATH`; the active
-path is recorded in `~/.local/state/cmux/last-socket-path`).
+Run this in a Panecho terminal. In the default socket mode any other shell gets
+`Access denied - only processes started inside cmux can connect`, even with a password.
+To allow external shells, change **Settings > Automation > Socket Control Mode**.
+The CLI finds the socket itself; set `CMUX_SOCKET_PATH` only to override it.
+`workspace list` covers one window, so the script does not see workspaces in other windows.
 
 `workspace list` is the canonical form of the legacy `list-workspaces` alias,
 and `workspace rename` replaces `rename-workspace` — the legacy verbs keep
-working but print a one-time deprecation hint. Set `CMUX_QUIET=1` to silence it.
+working but print a deprecation hint on each call. Set `CMUX_QUIET=1` to silence it.

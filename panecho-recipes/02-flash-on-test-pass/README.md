@@ -6,7 +6,7 @@ Run tests; on pass, flash the surface and update a sidebar pill. On fail, red pi
 
 ```bash
 chmod +x recipe.sh
-./recipe.sh
+./recipe.sh npm test
 ```
 
 See [`recipe.sh`](./recipe.sh) for the full script.

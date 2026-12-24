@@ -6,7 +6,7 @@ Open a URL in a cmux browser surface, wait until loaded, and save a PNG screensh
 
 ```bash
 chmod +x recipe.sh
-./recipe.sh
+./recipe.sh https://example.com /tmp/shot.png
 ```
 
 See [`recipe.sh`](./recipe.sh) for the full script.

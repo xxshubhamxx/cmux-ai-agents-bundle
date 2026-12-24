@@ -13,8 +13,12 @@ See [`recipe.py`](./recipe.py) for the full script. It resolves the socket from
 path in `~/.local/state/cmux/last-socket-path`, then the XDG default
 `~/.local/state/cmux/cmux.sock`.
 
-Socket control methods authenticate automatically inside an app-spawned surface
-(the shell carries `CMUX_SURFACE_ID` / `CMUX_WORKSPACE_ID` / `CMUX_SOCKET_PATH`).
-Run from an external shell without that surface context and the socket write fails
-with a broken-pipe error — invoke through the `cmux` CLI there instead, which
-forwards the saved Settings password (or `CMUX_SOCKET_PASSWORD` / `--password`).
+Run it in a Panecho terminal. In the default socket mode (`cmux processes only`)
+the app accepts only processes started inside Panecho. Any other process gets
+`ERROR: Access denied - only processes started inside cmux can connect`, and a
+password does not change that. To allow external processes, change **Settings >
+Automation > Socket Control Mode**. In `Password mode` a raw client must send
+`auth <password>` as its first line; the `cmux` CLI does this for you.
+
+A raw reply looks like `{"id": ..., "ok": true, "result": {...}}`. The CLI's
+`--json` output is only the `result` part.

@@ -4,7 +4,7 @@ Free, MIT-licensed kit for developers who run multiple AI coding agents inside *
 
 If you have ever opened five Panecho workspaces, lost track of which agent owns which surface, and accidentally stolen focus from the user three times in one minute, this bundle is for you.
 
-> **What is Panecho?** A drop-in fork of cmux that ships with telemetry, analytics, crash reporting, and auto-update checks **disabled by default**, plus a fail-closed outbound-egress guard. Same app, same `cmux` CLI, same socket API — just no surprise outbound traffic when you launch it. Built for environments where data privacy is a hard requirement.
+> **What is Panecho?** A fork of cmux without telemetry, analytics, crash reports, update checks, account sign-in or cloud features. They are removed or blocked when the app is built, so no setting turns them on. An egress guard also blocks the app's own shared and default `URLSession` requests to hosts that are not loopback. Same `cmux` commands, same socket API.
 
 ---
 
@@ -17,7 +17,7 @@ If you have ever opened five Panecho workspaces, lost track of which agent owns 
 | [`awesome-panecho/`](./awesome-panecho) | Curated index of every Panecho + upstream cmux resource — releases, docs, skills, agents. The bookmark you keep open. |
 | [`panecho-recipes/`](./panecho-recipes) | 23 numbered, copy-paste recipes (CLI + Python + Bash) for the socket API: notify-on-build-fail, flash-on-test-pass, screenshot a browser surface, run three agents on one PR, and more. |
 
-> Panecho ships the **same `cmux` CLI binary** as upstream, so every command and recipe here works verbatim — `cmux identify`, `cmux new-pane`, the `CMUX_*` env vars, the JSON-RPC socket. Only the app, bundle id (`io.panecho.app`), and URL scheme (`panecho`) are rebranded.
+> Panecho has the same `cmux` commands as upstream, so the recipes here also work in cmux: `cmux identify`, `cmux new-pane`, the `CMUX_*` env vars, the JSON-RPC socket. The app, bundle id (`io.panecho.app`) and URL scheme (`panecho`) have their own names. Cloud and sign-in commands exist but do not work.
 
 ---
 
@@ -36,7 +36,12 @@ Done. Claude Code loads the `panecho` skill and **auto-activates** it whenever y
 /plugin                       # the panecho plugin shows as enabled
 ```
 
-Pull future updates with `/plugin marketplace update` (then `/plugin install panecho@panecho` if a new version published).
+To get updates, run these in your shell. Then run `/reload-plugins` in Claude Code, or start a new session:
+
+```bash
+claude plugin marketplace update panecho
+claude plugin update panecho@panecho
+```
 
 ### Alternatives (no plugin)
 
@@ -54,40 +59,38 @@ mkdir -p .claude/skills/panecho
 cp cmux-ai-agents-bundle/skills/panecho/SKILL.md .claude/skills/panecho/SKILL.md
 ```
 
-Other agents that read a `skills/` directory (Hermes, etc.): drop `skills/panecho/SKILL.md` into their skills folder. The first-party cmux skills also work against Panecho (same CLI/socket): `npx skills add manaflow-ai/cmux-skills -g --all` — this bundle's skill adds the privacy-mode rules the upstream ones don't cover (notably that `cmux-freestyle` cloud VMs are gated off in a privacy build).
+Other agents that read a `skills/` directory (Hermes, etc.): drop `skills/panecho/SKILL.md` into their skills folder.
 
-> After adding a skill by hand, restart Claude Code (or run `/reload-plugins`) so it's picked up.
+Most first-party cmux skills also work in Panecho. The two cloud skills do not, so skip them:
+
+```bash
+# installs into every agent on this Mac, without prompts
+npx skills add manaflow-ai/cmux-skills -g --all --exclude cmux-cloud,cmux-freestyle
+```
+
+This bundle's skill adds the privacy-mode rules that the upstream skills do not cover.
+
+> Claude Code picks up a hand-added skill in the current session. If it does not appear, run `/reload-skills`. Other agents may need a restart.
 
 ---
 
 ## Install Panecho itself
 
-There is no Homebrew cask — Panecho is a signed + notarized release artifact from the fork:
+Use the install block in the [Panecho README](https://github.com/xxshubhamxx/cmux-panecho#install). It downloads the latest release, checks its SHA-256, removes the quarantine mark, and moves Panecho to Applications. There is no Homebrew cask.
 
-```bash
-# 1. Download the latest Panecho.dmg (or panecho-macos.zip) from:
-#    https://github.com/xxshubhamxx/cmux-panecho/releases/latest
+> **Panecho is not signed or notarized by Apple.** Apple has not checked this app, and macOS cannot confirm who built it. Install it only if you trust the repository. You can also [build it from source](https://github.com/xxshubhamxx/cmux-panecho/blob/main/docs/panecho-build-and-verify.md).
 
-# 2. From the DMG: drag Panecho.app to /Applications.
-#    Or from the zip:
-ditto -x -k ~/Downloads/panecho-macos.zip /tmp/panecho && \
-  ditto /tmp/panecho/Panecho.app /Applications/Panecho.app
-
-# 3. Symlink the CLI (the binary is still named `cmux`)
-sudo ln -sf "/Applications/Panecho.app/Contents/Resources/bin/cmux" /usr/local/bin/cmux
-
-cmux version    # -> cmux 0.64.16.2 (98) [<commit>]
-```
-
-> Requires macOS 14.0+ (Apple Silicon, arm64). The current release (`panecho-v0.64.16.2`) is Developer ID-signed (Browserstack Inc), notarized, and stapled, so Gatekeeper opens it without the "unidentified developer" block.
+- **Requirements:** macOS 14 or later on Apple Silicon. Intel Macs are not supported.
+- **Upgrade:** Panecho does not update itself. Quit it and paste the same block again. Your settings and saved sessions stay. macOS ties permissions to one exact build, so grant Full Disk Access, Accessibility and the others again after each upgrade.
+- **CLI:** `cmux` already works in Panecho terminals. For other terminals, press ⌘⇧P in Panecho and run **Shell Command: Install 'cmux' in PATH**.
 
 ---
 
 ## Why this exists
 
-cmux is powerful but the docs are deep — 200+ socket methods, a sidebar metadata system, an embedded WKWebView browser, 100+ keyboard shortcuts, and a set of non-obvious "don't steal the user's focus" rules you only learn by breaking them.
+cmux is powerful but the docs are deep — 500+ socket methods, a sidebar metadata system, an embedded WKWebView browser, 100+ keyboard shortcuts, and a set of non-obvious "don't steal the user's focus" rules you only learn by breaking them.
 
-Panecho adds one more dimension agents must respect: **privacy mode changes runtime behavior.** Update checks, analytics, crash reporting, and remote auth/cloud calls are gated off by default, and a fail-closed guard blocks non-loopback `URLSession` traffic. An agent that assumes those network paths are live will get errors instead of silent success — so the skill documents exactly what is disabled.
+Panecho adds one more thing agents must respect: **privacy mode changes what commands do.** Update checks, analytics, crash reports, sign-in and cloud calls never run. Some of these commands fail with an unclear error, and some fail quietly. The skill lists them, with the text you will see.
 
 This repo collapses all of that into:
 
@@ -101,11 +104,12 @@ Stars and PRs welcome.
 
 ## Privacy mode — what agents should expect
 
-Panecho's privacy mode is **on by default**. In practice:
+Panecho's privacy mode is **always on**. It is a build option, not a setting. In practice:
 
-- **Disabled, returns a clear error/no-op:** automatic + manual update checks (Sparkle), PostHog analytics, Sentry crash reporting, remote auth sign-in, cloud/VM provisioning, remote-daemon downloads.
-- **Still works (user-initiated):** browser tabs you open, SSH workspaces you start, local socket control, anything you explicitly drive.
-- **Not a full network sandbox:** the egress guard covers the default `URLSession` registry. Child processes (your shells, `ssh`, `ghostty`), WKWebView page loads, and raw sockets are out of its scope by design. For provable network isolation, pair Panecho with an OS-level egress firewall.
+- **Off:** update checks (Sparkle), analytics (PostHog), crash reports (Sentry), account sign-in, cloud VMs, phone pairing, feedback upload and remote-helper downloads.
+- **Errors can mislead.** Most blocked commands do not say "privacy mode". For example, `cmux vm ls` says `Cloud Machines are temporarily unavailable.`, and `cmux auth login` reports a timeout and exits with code 0. Do not retry, and do not try to sign in.
+- **Still works:** browser tabs, plain `ssh` in a terminal (not `cmux ssh`), local socket control, and everything that runs in your terminals.
+- **Not a network sandbox.** The egress guard does not cover browser pages, child processes, ephemeral sessions, WebSocket tasks, raw connections or automation webhooks. If you need proof that nothing leaves the Mac, use a firewall outside the app.
 
 See [`skills/panecho/SKILL.md`](./skills/panecho/SKILL.md#privacy-mode--what-changes) for the agent-facing version of these rules.
 
@@ -117,4 +121,4 @@ MIT. Use it, fork it, ship it inside your own tools. A link back is appreciated,
 
 ## Credits
 
-Adapted for **Panecho** (privacy fork) from the original **cmux AI Agents Bundle** built by [pawel-cell](https://github.com/pawel-cell) for [David Ondrej](https://davidondrej.com). cmux is built by [Manaflow](https://manaflow.com); Panecho is an independent privacy-hardened fork. This repo is unaffiliated with Manaflow, David Ondrej, or pawel-cell — a community companion kit that preserves the original's MIT terms and attribution.
+Adapted for **Panecho** (privacy fork) from the original **cmux AI Agents Bundle** built by [pawel-cell](https://github.com/pawel-cell) for [David Ondrej](https://www.youtube.com/@davidondrej). cmux is built by [Manaflow](https://manaflow.com); Panecho is an independent privacy-hardened fork. This repo is unaffiliated with Manaflow, David Ondrej, or pawel-cell — a community companion kit that preserves the original's MIT terms and attribution.

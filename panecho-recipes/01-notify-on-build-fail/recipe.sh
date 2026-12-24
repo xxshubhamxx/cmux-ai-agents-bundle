@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usage: ./recipe.sh <command> [args...]
 set -euo pipefail
+: "${1:?usage: ./recipe.sh <command> [args...]}"
 LOG=$(mktemp)
 trap 'rm -f "$LOG"' EXIT
 if ! "$@" 2>&1 | tee "$LOG"; then

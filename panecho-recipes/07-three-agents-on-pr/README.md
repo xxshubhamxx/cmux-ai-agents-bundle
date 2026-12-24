@@ -6,7 +6,7 @@ Spawn three terminal surfaces, each running a different reviewer (code/security/
 
 ```bash
 chmod +x recipe.sh
-./recipe.sh
+./recipe.sh https://github.com/<owner>/<repo>/pull/<number>
 ```
 
 See [`recipe.sh`](./recipe.sh) for the full script.
