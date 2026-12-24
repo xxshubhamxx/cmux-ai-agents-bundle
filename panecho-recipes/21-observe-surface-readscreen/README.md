@@ -15,12 +15,10 @@ chmod +x recipe.sh
 
 See [`recipe.sh`](./recipe.sh) for the full script.
 
-Inside a Panecho surface this authenticates automatically (the shell carries
-`CMUX_SOCKET_PATH` / `CMUX_SURFACE_ID`). From an external shell, export
-`CMUX_SOCKET_PASSWORD` (the password saved in Settings) or pass `--password`
-first, or `read-screen` fails with a broken-pipe error. The CLI auto-discovers
-the socket at `~/.local/state/cmux/cmux.sock` (override with `CMUX_SOCKET_PATH`;
-the active path is recorded in `~/.local/state/cmux/last-socket-path`).
+Run this in a Panecho terminal. In the default socket mode any other shell gets
+`Access denied - only processes started inside cmux can connect`, even with a password.
+To allow external shells, change **Settings > Automation > Socket Control Mode**.
+The CLI finds the socket itself; set `CMUX_SOCKET_PATH` only to override it.
 
 `read-screen` is a pure read of the target's buffer, so this is safe to point at
 a surface another agent is actively driving — `capture-pane` is the drop-in tmux

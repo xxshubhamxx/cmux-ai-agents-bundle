@@ -6,7 +6,7 @@ One-liner: open a new workspace SSH'd into a remote box, without stealing focus.
 
 ```bash
 chmod +x recipe.sh
-./recipe.sh
+./recipe.sh user@host 22 "My server"
 ```
 
 See [`recipe.sh`](./recipe.sh) for the full script.

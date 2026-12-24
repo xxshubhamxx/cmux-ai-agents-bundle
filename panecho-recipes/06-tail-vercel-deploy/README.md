@@ -1,6 +1,6 @@
 # Tail a Vercel deploy with status pill
 
-Tail `vercel logs --follow` in a helper pane and update a deploy pill in the sidebar.
+Run `vercel logs --follow` in a new pane and set a deploy pill in the sidebar. Flags depend on your Vercel CLI version; run `vercel logs --help` to check them.
 
 ## Run
 

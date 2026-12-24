@@ -1,20 +1,14 @@
 #!/bin/bash
 # Usage:
 #   ./recipe.sh wait   <name> [timeout-seconds]   # block until the token fires
-#   ./recipe.sh signal <name>                     # release everyone waiting
+#   ./recipe.sh signal <name>                     # release the waiter on <name>
 set -euo pipefail
 MODE="${1:?missing mode: wait|signal}"
 NAME="${2:?missing token name}"
 TIMEOUT="${3:-30}"
 
-# Socket auth: inside an app-spawned surface the shell authenticates
-# automatically. From an EXTERNAL shell, export CMUX_SOCKET_PASSWORD (the
-# password saved in Settings) or pass --password, or the CLI fails with
-# "Failed to write to socket (Broken pipe, errno 32)".
-#
-# The CLI auto-discovers the socket at ~/.local/state/cmux/cmux.sock
-# (override with CMUX_SOCKET_PATH; the active path is recorded in
-# ~/.local/state/cmux/last-socket-path).
+# Run both sides in Panecho terminals. Panecho must be running, because the CLI
+# connects to its socket before it waits or signals.
 
 case "$MODE" in
   wait)
@@ -22,12 +16,13 @@ case "$MODE" in
     if cmux wait-for "$NAME" --timeout "$TIMEOUT"; then
       echo "token '$NAME' fired — proceeding"
     else
-      echo "timed out after ${TIMEOUT}s waiting on '$NAME'" >&2
+      echo "no signal received on '$NAME' (limit ${TIMEOUT}s); see the cmux error above" >&2
       exit 1
     fi
     ;;
   signal)
-    # -S releases every waiter blocked on NAME.
+    # Signals on one name do not add up. Give each waiter its own name.
+    # A signal sent before the wait is kept and releases the next wait on NAME.
     cmux wait-for -S "$NAME"
     echo "signaled '$NAME'"
     ;;

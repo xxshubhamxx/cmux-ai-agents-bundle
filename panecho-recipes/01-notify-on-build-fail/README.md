@@ -6,7 +6,7 @@ Run any build command; if it exits non-zero, send a cmux notification with the l
 
 ```bash
 chmod +x recipe.sh
-./recipe.sh
+./recipe.sh npm run build
 ```
 
 See [`recipe.sh`](./recipe.sh) for the full script.
